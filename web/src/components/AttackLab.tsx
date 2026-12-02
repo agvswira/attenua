@@ -315,22 +315,6 @@ export function AttackLab({ live }: AttackLabProps) {
   const [aiReplayResult, setAiReplayResult] = useState<LiveSimulationResult | null>(null);
   const [aiReplayError, setAiReplayError] = useState<string | null>(null);
 
-  const applyPreset = useCallback((p: PresetSpec) => {
-    setActivePreset(p.id);
-    setMode(p.mode);
-    setAgent(p.agent);
-    setSubAgent(p.subAgent);
-    setBudgetFusd(p.budgetFusd);
-    setMinPct(p.minPct);
-    setMaxPct(p.maxPct);
-    setMask(p.mask);
-    setExpiryDays(p.expiryDays);
-    setVendor(p.vendor);
-    setInvoiceKind(p.invoiceKind);
-    setInvoiceAmountFusd(p.invoiceAmountFusd);
-    setSimError(null);
-  }, []);
-
   const runLiveAttack = useCallback(
     async (override?: {
       mode?: AttackMode;
@@ -387,6 +371,40 @@ export function AttackLab({ live }: AttackLabProps) {
       }
     },
     [agent, budgetFusd, expiryDays, invoiceAmountFusd, invoiceKind, mask, maxPct, minPct, mode, subAgent, vendor],
+  );
+
+  const applyPreset = useCallback(
+    (p: PresetSpec) => {
+      setActivePreset(p.id);
+      setMode(p.mode);
+      setAgent(p.agent);
+      setSubAgent(p.subAgent);
+      setBudgetFusd(p.budgetFusd);
+      setMinPct(p.minPct);
+      setMaxPct(p.maxPct);
+      setMask(p.mask);
+      setExpiryDays(p.expiryDays);
+      setVendor(p.vendor);
+      setInvoiceKind(p.invoiceKind);
+      setInvoiceAmountFusd(p.invoiceAmountFusd);
+      setSimResult(null);
+      setSimError(null);
+      void runLiveAttack({
+        mode: p.mode,
+        agent: p.agent,
+        subAgent: p.subAgent,
+        budgetFusd: p.budgetFusd,
+        minPct: p.minPct,
+        maxPct: p.maxPct,
+        mask: p.mask,
+        expiryDays: p.expiryDays,
+        vendor: p.vendor,
+        invoiceKind: p.invoiceKind,
+        invoiceAmountFusd: p.invoiceAmountFusd,
+        label: `Preset ${p.label} on live AttenuaVault v1.2`,
+      });
+    },
+    [runLiveAttack],
   );
 
   // Auto-run default Depth-2 Transitivity attack once on load so judges see live chain truth immediately

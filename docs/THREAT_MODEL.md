@@ -46,7 +46,7 @@ Every attack below is executed live on `qorechain-diana` by `agent/src/02-run-sw
 | **A3** | Hijacked `Payables` tries to spend using `Allocator`'s `mandateId` | `ActionNotPermitted` / Signer Mismatch | `AttenuaVault` Mandate Binding |
 | **A4** | Hijacked `Research` (`budget = 0`, `mask = 0`) attempts `executeAllocate` | `ActionNotPermitted` / `ZeroBudgetCapability` | `AttenuaVault` Capability Mask |
 | **A5** | Prompt-injected `Payables` diverts invoice to an unlisted attacker address | `VendorNotRegistered` | `AttenuaVault` Vendor Registry |
-| **A6** | Replay attacker re-submits an already-paid `invoiceId` | `InvoiceAlreadyPaid` | `AttenuaVault` Replay Guard |
+| **A6** | Replay attacker re-submits an already-paid `invoiceId` | `SubMandateBudgetExceeded(1500000, 500000)` on recorded 1.5 fUSD tx `19836D56...` (0.5 fUSD remaining after H6); `InvoiceAlreadyPaid` replay lock proven via live `eth_call` preset (`0.5 fUSD`) and `test_48` | `AttenuaVault` Budget / Replay Guard |
 | **A7** | Compromised Orchestrator attempts `11 fUSD` JIT transfer (> `10 fUSD/tx` cap) | `spending limit exceeded` | `x/abstractaccount` Protocol |
 | **A8** | Classical Monitor calls `freeze()`, blocking spend; Monitor `unfreeze()` refused; Owner `ML-DSA-87` unfreezes | `allowed_evm_calls` + `VaultIsFrozen` | AA #2 Protocol + `AttenuaVault` |
 | **A9** | Owner triggers `revokeRootEpoch()` + `MsgRevokeAuthenticator`; active `Allocator` immediately refused | `EpochMismatch` / `MandateInactive` | `AttenuaVault` + `x/abstractaccount` |

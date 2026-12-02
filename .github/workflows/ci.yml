@@ -23,7 +23,7 @@ jobs:
       - name: Verify solc 0.8.28 deterministic compile
         working-directory: contracts
         run: npx tsx scripts/compile.ts
-      - name: Run 48 unit + 256x32 invariant + 120-step differential tests
+      - name: Run 52 unit + 1 invariant (256x32) + 1 differential (120-step) tests
         working-directory: contracts
         run: forge test -vv --no-dynamic-test-linking
 

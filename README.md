@@ -30,6 +30,8 @@ Open [**Attack the Lattice**](https://attenua.vercel.app/#attack-lab) or run `cd
 
 Production AI treasury desks run an **Orchestrator** spawning specialized sub-agents (*Allocator*, *Payables*, *Research*). Under QoreChain `x/abstractaccount` `MsgExecuteEVM`, linked keys share the parent account's `0x` origin (`msg.sender` aliasing verified in Step 0 Spike **S1**). Sharing one key lets one prompt-injected sub-agent drain the vault; requiring human owner sign-off per micro-task breaks autonomy.
 
+Live heartbeat runs screen invoices deterministically through `@qorechain/mcp` (`screeningMode: "mcp_deterministic"`). The LLM benchmark path ([`docs/ai/LLM_BENCHMARK.md`](docs/ai/LLM_BENCHMARK.md)) is optional and treated as untrusted, because `AttenuaVault` enforces every capability ceiling on chain either way.
+
 | Approach | Autonomy | Blast Radius on Sub-Agent Compromise | Post-Quantum Authorization |
 |---|---|---|---|
 | **Shared Linked Key** | High | Full account treasury & standing allowances | Broken once delegated key leaks |
@@ -59,7 +61,7 @@ flowchart TD
 1. **Zero `msg.sender` Trust & Fail-Closed PQC (`AttenuaVault.sol`, `PqcVerifier.sol`)** — No `onlyOwner`. Every state-loosening call verifies domain-separated `ML-DSA-87` signatures through `pqcKeyStatus` (`0x...0a02`, `possessionProven == true`) and `pqcVerify` (`0x...0a01`).
 2. **Monotonic Capability Lattice (5 On-Chain Invariants)** — Budget conservation ($\sum \text{child} + \text{parent} \le \text{root}$), narrowed ERC-4626 band (`[childMin, childMax] ⊆ [parentMin, parentMax]`), action-mask subset, monotonic expiry & depth, and separation of duties (`H-01` anti-self-delegation), with `O(1)` revocation via `revokeRootEpoch()`.
 3. **Dual-Account `x/abstractaccount` Ceilings** — Zero ERC-20 `allowance` on `AA #1` (Just-in-Time `denom_limits`: `10 fUSD/tx`, `25 fUSD/day`) and isolated `Monitor AA #2` (`0 fUSD`, `1 uqor/day`, locked to `freeze()`).
-4. **3-Sub-Agent Treasury Swarm (`@qorechain/asset-kit`)** — Oracle-free ERC-4626 `Allocator`, 3× atomic `ML-DSA-87` `Payables` (`663,585` gas in `H6`), and `0 fUSD` `Research` MCP/LLM screener.
+4. **3-Sub-Agent Treasury Swarm (`@qorechain/asset-kit`)** — Oracle-free ERC-4626 `Allocator`, 3× atomic `ML-DSA-87` `Payables` (`663,585` gas in `H6`), and `0 fUSD` `Research` deterministic MCP screener (with optional untrusted LLM path benchmarked separately).
 
 ---
 
@@ -101,6 +103,44 @@ flowchart TD
 
 ---
 
+## Proof on chain (`qorechain-diana`)
+
+Verify any Cosmos native transaction via `curl -s https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/<HASH>`. A refused `MsgExecuteEVM` completes with outer `code: 0` paired with an `abstractaccount_execution_failed` event.
+
+### Setup (hybrid-signed: `secp256k1` + `ML-DSA-87`)
+| Step | Transaction hash |
+|---|---|
+| Owner `ML-DSA-87` key registered | `7E94CCAE0EAB624BD2CF878130022C11627548FD6E3C90F4D490B6D61B57D207` |
+| Scoped EVM window, guard only (`allowed_targets = [0x792b...a4fb]`), then closed | `5DB134F446EEE1A940E88D47C096BA026F5DB3250E348F00FAC7DD16E05C49E4` · `E832BC9CA9BF9322E446DE2AF7AF737938098384E782AE4D4F969CBADA249C32` |
+| AA #1 spending rule (vault v1.2 calls only) | `13E3FF9220F86D6CDB694FCC4330399FA849C608C267010D83A71BC9248F7EF4` |
+| AA #1 agent authenticator linked | `4B84AF096F15E57B0D051B2E02F2B44E49AAC24A5E3C689A7ACD81357D850FFC` |
+| AA #2 rule: `1 uqor/day`, `freeze()` only | `10C42872BB15B585C5F059E20CC8983BFA414758C7F2F0D1923183CC4B8943B3` |
+
+### Agent actions that succeed
+| Step | Transaction hash |
+|---|---|
+| `H1` Root mandate (`ML-DSA-87`) | `2F47735750EB1DB9FC91D1DE087E61C63839A122B7B92346723FF7E9B86172F0` |
+| `H4a` Delegate Allocator (narrowed band `[45%, 65%]`) | `73079DC7EA849171CD5AEA3BDCC9E5E817E014FD529EA3ADFDBAE0369F0FB8D7` |
+| `H6` Invoice paid (`1.5 fUSD`, 3× atomic `ML-DSA-87`) | `48498912B9BBE894EBE891502B3612F6297F3D2D4FDBA0D3F431FA313B27600F` |
+| `A9` kill-switch: owner revokes root epoch (`O(1)`) | `5AB8FD7C831E41C1289EAD51D340A2CB73AC6AAC5FA92BC87980C3168DBD6723` |
+| Autonomous heartbeat settlement (1 Dec, run #8) | `5903AB0D05FDB25E5E21F058D7151DE8237F2A9E6F3A26CD925DD9F8AFCE01AD` |
+
+### Attacks the chain refused (`A1–A10`)
+| Attack | Transaction hash | Refused with |
+|---|---|---|
+| `A1` Band widening (`[30%, 80%]`) | `7EE514DA51A8A6E491B6A429A52AA55BE5C0ACF1454851F15675781A03E8139D` | `AttenuationBandWidened(3000, 8000, 4000, 7000)` |
+| `A2` Budget breach (`8 + 15 > 20`) | `CE5153458AFDF70DC38002A37A0514081B26A3D42B63779F1281EAC3F5DABF70` | `AttenuationBudgetExceeded(15000000, 12000000)` |
+| `A3` Confused deputy | `A17B8EAA995E654F64CFC2B590A40A6D0897D7B5719270BF8A5D1C26666C19D9` | `ActionNotPermitted(2, 1)` |
+| `A4` Zero-budget breakout | `1E11DA1BD52DE8894B26C7B350D6542211E4A63DFA5019C8E27B3AAFB8858E12` | `ActionNotPermitted(1, 0)` |
+| `A5` Unlisted vendor | `6B6A7800A3B0C717AA6C4DC62A8B474AD35425191BC78C3FDB324D69AD5DDC72` | `VendorNotRegistered(0xc828...19ac)` |
+| `A6` Invoice replay (`1.5 fUSD`) | `19836D561E73064FB044E418ADD7805C370E9C0383C9761585FFA13FEEB1CCD6` | `SubMandateBudgetExceeded(1500000, 500000)`: budget check fired first on `1.5 fUSD` (`0.5 fUSD` left after `H6`); the `InvoiceAlreadyPaid` replay lock is proven by the live A6 preset (`0.5 fUSD`) and `test_48` |
+| `A7` Per-tx cap (`11 > 10 fUSD`) | `6443B5192218BC149FC2C44C5E2AFCDBB9B9DCBF54B4DA15E756039C211FC77B` | `SpendingLimitExceeded` (`x/abstractaccount`) |
+| `A8` Frozen vault spend attempt | `1675AB472A8144A54C6B0F37DF5FF60F82ABABC39C9E1B2E3900DF28AFA89775` | `VaultIsFrozen()` |
+| `A9` Old epoch after kill-switch | `68B63D71E06AC0BFBAA8CC0E8E58F762585C6206CA18E5CF19E88DBEC55165FD` | `EpochMismatch(2, 1)` |
+| `A10` Self-delegation (`H-01`) | `31B2CCD68438AFBF1CF8805CC4E51D04F7E17A1BE22FFE6AAEBEDAF4BBBE13F3` | `SelfDelegationNotAllowed()` |
+
+---
+
 ## Documentation
 
 | Document | Purpose |
@@ -119,4 +159,5 @@ flowchart TD
 
 - Prior art credited: **UCAN** and **Biscuit** (adapted to EVM smart accounts with NIST `ML-DSA-87`).
 - Built on **QoreChain** (`@qorechain/sdk`, `@qorechain/pqc`, `@qorechain/qoresign`, `@qorechain/qoreseal`, `@qorechain/asset-kit`, `@qorechain/mcp`, `@qorechain/qorescan`) with source verification via **Hallmark** (`@agvswira/hallmark`) and Foundry testing via **OpenZeppelin Contracts** and **`forge-std`** (MIT / Apache-2.0).
+- `@qorechain/asset-kit` `0.1.0`: Apache-2.0 Solidity contracts (`QoreChainHybridHolderGuard`, `QoreChainRwaVault`, and interfaces) are vendored unchanged under [`contracts/vendor/asset-kit/`](contracts/vendor/asset-kit/); upstream GPL-3.0 reference scripts are excluded so this repository stays strictly Apache-2.0.
 - Licensed under **Apache-2.0** ([`LICENSE`](LICENSE)).

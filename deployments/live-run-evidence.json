@@ -160,11 +160,11 @@
       "id": "A6",
       "title": "Duplicate Invoice Replay Attack (reusing paid invoiceId)",
       "actor": "Replay Attacker",
-      "layer": "AttenuaVault (InvoiceAlreadyPaid)",
+      "layer": "AttenuaVault (SubMandateBudgetExceeded first; InvoiceAlreadyPaid proven via live eth_call & test_48)",
       "passed": true,
       "txHash": "19836D561E73064FB044E418ADD7805C370E9C0383C9761585FFA13FEEB1CCD6",
       "evmGasUsed": "272092",
-      "summary": "Refused on-chain: invoiceKey permanently marked paid",
+      "summary": "Refused on-chain with SubMandateBudgetExceeded(1500000, 500000) because 0.5 fUSD remained after H6; replay lock (InvoiceAlreadyPaid) is proven directly by the live 0.5 fUSD A6 eth_call preset and Foundry test_48",
       "verbatimReason": "execution reverted: evm transaction execution failed"
     },
     {
