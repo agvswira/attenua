@@ -4,9 +4,26 @@
   "vault": "0x19b54f37b06e0c08aa733542b9d145d0d0446113",
   "epoch": 2,
   "securityModel": "Zero Owner Root key in runner; sub-agent Payables/Research/Vendor + AA#1 transport only",
-  "totalRuns": 16,
-  "lastRunUtc": "2026-12-06T15:11:27.000Z",
+  "totalRuns": 17,
+  "lastRunUtc": "2026-12-06T23:53:07.000Z",
   "runs": [
+    {
+      "runId": "HB-1796601187",
+      "timestampUtc": "2026-12-06T23:53:07.000Z",
+      "txHash": "40A977CFB75644601E021A652280358A2B5FDB1F705FD9DA27FCA721F59BD290",
+      "blockHeight": 11413019,
+      "evmGasUsed": "629265",
+      "amountMicro": "10000",
+      "invoiceId": "0x6b7fc34db6774a839151b5c154a39f889c44b84cef2deea2e62a721afdd3294d",
+      "invoiceKey": "0x001d97de78b7cb773f9b114e71d17d4ecffbe07df5322f4002c780a8ecaa7e7c",
+      "vendor": "0x2cF96cFCd6cba46D698f3fcd1B726027E04C0808",
+      "screeningMode": "mcp_deterministic",
+      "qoreSealEnvelopeBytes": 9936,
+      "clearanceShake256": "0xfca5d0bab99ac9533de4254a8a30e3cebb3856bdb2b2317647693727f0c23f26",
+      "vaultIdleAfterMicro": "330000",
+      "payablesSpentAfterMicro": "170000",
+      "payablesBudgetMicro": "2000000"
+    },
     {
       "runId": "HB-1796569887",
       "timestampUtc": "2026-12-06T15:11:27.000Z",
