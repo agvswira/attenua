@@ -4,9 +4,26 @@
   "vault": "0x19b54f37b06e0c08aa733542b9d145d0d0446113",
   "epoch": 2,
   "securityModel": "Zero Owner Root key in runner; sub-agent Payables/Research/Vendor + AA#1 transport only",
-  "totalRuns": 32,
-  "lastRunUtc": "2026-12-17T04:33:14.000Z",
+  "totalRuns": 33,
+  "lastRunUtc": "2026-12-17T12:19:22.000Z",
   "runs": [
+    {
+      "runId": "HB-1797509962",
+      "timestampUtc": "2026-12-17T12:19:22.000Z",
+      "txHash": "0ADDE27A67724D094F141F035CEB05A8F1697C3E89DDDE1123BB873994E6FD32",
+      "blockHeight": 12015646,
+      "evmGasUsed": "629457",
+      "amountMicro": "10000",
+      "invoiceId": "0x55952255429a0beef039b400c40e5cec0d6af5c9d0af28f09a79893af49ae093",
+      "invoiceKey": "0xd82e4e28392c1eba173f0a500ee7ff860b90caebf093e29c6b264dc03228f449",
+      "vendor": "0x2cF96cFCd6cba46D698f3fcd1B726027E04C0808",
+      "screeningMode": "mcp_deterministic",
+      "qoreSealEnvelopeBytes": 9936,
+      "clearanceShake256": "0x124862ab5e3c9749af7b078e374d4150017797322196ca51f8391e30bb5c8558",
+      "vaultIdleAfterMicro": "170000",
+      "payablesSpentAfterMicro": "330000",
+      "payablesBudgetMicro": "2000000"
+    },
     {
       "runId": "HB-1797481994",
       "timestampUtc": "2026-12-17T04:33:14.000Z",
@@ -498,23 +515,6 @@
       "clearanceShake256": "0xb2cd7b28d06bd0d787025d60809a83b53632e0abdcfe61eccab2315627f2fa1e",
       "vaultIdleAfterMicro": "460000",
       "payablesSpentAfterMicro": "40000",
-      "payablesBudgetMicro": "2000000"
-    },
-    {
-      "runId": "HB-1795930085",
-      "timestampUtc": "2026-11-29T05:28:05.000Z",
-      "txHash": "CC8E58DFCC550B8FECBBD92490C723014E070AD440566DFEB2F2DE93F5DA064D",
-      "blockHeight": 10951845,
-      "evmGasUsed": "629385",
-      "amountMicro": "10000",
-      "invoiceId": "0x8a4977d2055f5d06225ca269ec5cf995f934fd5b640989672bcb34b3a7cf2d8d",
-      "invoiceKey": "0xcdc1e36a6d79967adf4310764fe8f586a5dcb6c378a90433b63f7da939294aa6",
-      "vendor": "0x2cF96cFCd6cba46D698f3fcd1B726027E04C0808",
-      "screeningMode": "mcp_deterministic",
-      "qoreSealEnvelopeBytes": 9936,
-      "clearanceShake256": "0x9fa91e4890e43fd9c0914f1cec4ebb3bcac899a8b4c461572f3f7586d68712de",
-      "vaultIdleAfterMicro": "470000",
-      "payablesSpentAfterMicro": "30000",
       "payablesBudgetMicro": "2000000"
     }
   ]
